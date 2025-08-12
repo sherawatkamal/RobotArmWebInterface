@@ -1,19 +1,15 @@
 import { AIResponse } from '../App';
 import { MockAI } from './mockAI';
-import { RealAI } from './realAI';
+import { OpenAIService } from './openaiService';
 
-export type AIServiceType = 'mock' | 'real';
+export type AIServiceType = 'mock' | 'openai';
 
-export interface AIService {
-  processRequest(image: File, userRequest: string): Promise<AIResponse>;
-}
-
-export class AIServiceManager {
+export class AIServiceSelector {
   private static currentService: AIServiceType = 'mock';
 
-  static setService(serviceType: AIServiceType) {
-    this.currentService = serviceType;
-    console.log(`AI Service switched to: ${serviceType}`);
+  static setService(service: AIServiceType) {
+    this.currentService = service;
+    console.log(`AI Service switched to: ${service}`);
   }
 
   static getCurrentService(): AIServiceType {
@@ -21,34 +17,30 @@ export class AIServiceManager {
   }
 
   static async processRequest(image: File, userRequest: string): Promise<AIResponse> {
-    try {
-      if (this.currentService === 'real') {
-        return await RealAI.processRequest(image, userRequest);
-      } else {
-        return await MockAI.processRequest(image, userRequest);
-      }
-    } catch (error) {
-      console.error(`${this.currentService} AI service failed, falling back to Mock AI:`, error);
+    switch (this.currentService) {
+      case 'openai':
+        try {
+          return await OpenAIService.processRequest(image, userRequest);
+        } catch (error) {
+          console.warn('OpenAI failed, falling back to mock:', error);
+          return await MockAI.processRequest(image, userRequest);
+        }
       
-      // Fallback to Mock AI if Real AI fails
-      if (this.currentService === 'real') {
-        console.log('Falling back to Mock AI service');
+      case 'mock':
+      default:
         return await MockAI.processRequest(image, userRequest);
-      }
-      
-      throw error;
     }
   }
 
-  static isRealAIAvailable(): boolean {
-    return !!(typeof process !== 'undefined' && process.env && process.env.REACT_APP_OPENAI_API_KEY);
+  static isOpenAIAvailable(): boolean {
+    return !!process.env.REACT_APP_OPENAI_API_KEY;
   }
 
-  static getServiceInfo() {
-    return {
-      current: this.currentService,
-      realAvailable: this.isRealAIAvailable(),
-      mockAvailable: true
-    };
+  static getAvailableServices(): AIServiceType[] {
+    const services: AIServiceType[] = ['mock'];
+    if (this.isOpenAIAvailable()) {
+      services.push('openai');
+    }
+    return services;
   }
 }

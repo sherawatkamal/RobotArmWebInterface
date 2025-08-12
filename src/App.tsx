@@ -4,8 +4,7 @@ import ImageUpload from './components/ImageUpload';
 import TextInput from './components/TextInput';
 import SubmitButton from './components/SubmitButton';
 import ResultsArea from './components/ResultsArea';
-import AIServiceSelector from './components/AIServiceSelector';
-import { AIServiceManager as AISelector, AIServiceType } from './services/aiServiceSelector';
+import { AIServiceSelector, AIServiceType } from './services/aiServiceSelector';
 
 export interface AIResponse {
   actionPlan: string;
@@ -20,7 +19,7 @@ function App() {
   const [userRequest, setUserRequest] = useState('');
   const [aiResponse, setAiResponse] = useState<AIResponse | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [currentAIService, setCurrentAIService] = useState<AIServiceType>('mock');
+  const [currentService, setCurrentService] = useState<AIServiceType>('mock');
 
   const handleImageUpload = (file: File) => {
     setSelectedImage(file);
@@ -29,6 +28,11 @@ function App() {
       setImagePreview(e.target?.result as string);
     };
     reader.readAsDataURL(file);
+  };
+
+  const handleServiceChange = (service: AIServiceType) => {
+    setCurrentService(service);
+    AIServiceSelector.setService(service);
   };
 
   const handleSubmit = async () => {
@@ -40,8 +44,8 @@ function App() {
     setIsLoading(true);
     
     try {
-      // Use the selected AI service
-      const response = await AISelector.processRequest(selectedImage, userRequest);
+      // Use the selected AI service (mock or real)
+      const response = await AIServiceSelector.processRequest(selectedImage, userRequest);
       setAiResponse(response);
     } catch (error) {
       console.error('Error processing request:', error);
@@ -51,13 +55,8 @@ function App() {
     }
   };
 
-  const handleServiceChange = (service: AIServiceType) => {
-    setCurrentAIService(service);
-    // Clear previous response when switching services
-    setAiResponse(null);
-  };
-
   const isSubmitDisabled = !selectedImage || !userRequest.trim() || isLoading;
+  const availableServices = AIServiceSelector.getAvailableServices();
 
   return (
     <div className="App">
@@ -66,24 +65,38 @@ function App() {
           <div className="avatar-section">
             <div className="avatar">K</div>
             <div className="personal-info">
-              <h1>🤖 Kamal's AI Robot Arm Interface</h1>
+              <h1>🤖 AI Robot Arm Interface</h1>
               <p className="tagline">Personal Multimodal AI Project</p>
               <p className="description">Upload an image and describe what you want the robot arm to do</p>
             </div>
           </div>
           <div className="project-badge">
-            <span className="badge-text">Personal Project</span>
+            <span className="badge-text">Project Assignment</span>
           </div>
+        </div>
+        
+        {/* AI Service Selector */}
+        <div className="service-selector">
+          <label>AI Service: </label>
+          <select 
+            value={currentService} 
+            onChange={(e) => handleServiceChange(e.target.value as AIServiceType)}
+            className="service-dropdown"
+          >
+            {availableServices.map(service => (
+              <option key={service} value={service}>
+                {service === 'mock' ? '🤖 Mock AI' : '🚀 OpenAI GPT-4o'}
+              </option>
+            ))}
+          </select>
+          {currentService === 'openai' && (
+            <span className="service-info">Using real OpenAI API</span>
+          )}
         </div>
       </header>
       
       <main className="App-main">
         <div className="input-section">
-          <AIServiceSelector 
-            currentService={currentAIService}
-            onServiceChange={handleServiceChange}
-          />
-          
           <ImageUpload 
             onImageUpload={handleImageUpload}
             imagePreview={imagePreview}
@@ -105,12 +118,10 @@ function App() {
         <ResultsArea 
           aiResponse={aiResponse}
           isLoading={isLoading}
-          aiService={currentAIService}
         />
       </main>
       
       <footer className="App-footer">
-        <p>© 2024 Kamal - Personal AI Project Portfolio</p>
         <p>Built with React, TypeScript & Modern Web Technologies</p>
       </footer>
     </div>

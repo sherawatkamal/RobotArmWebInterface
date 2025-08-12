@@ -18,7 +18,8 @@ This project represents my passion for:
 
 - **Image Upload**: Drag & drop or click to upload images (JPG, PNG, GIF)
 - **Text Input**: Natural language requests for robot arm actions
-- **AI Processing**: Mock AI service that generates realistic robot arm action plans
+- **AI Processing**: **Real OpenAI GPT-4o API** + Mock AI service fallback
+- **Service Switching**: Toggle between real AI and mock service
 - **Modern UI**: Beautiful, responsive design with glassmorphism effects
 - **Real-time Feedback**: Loading states, character counts, and validation
 - **Responsive Design**: Works seamlessly on desktop and mobile devices
@@ -28,7 +29,7 @@ This project represents my passion for:
 
 1. **Upload Image**: User selects an image from their computer
 2. **Enter Request**: User types instructions (e.g., "Pick up the red box and place it on the top shelf")
-3. **AI Processing**: App sends image + text to AI service (mock implementation)
+3. **AI Processing**: App sends image + text to **real OpenAI API** or mock service
 4. **Action Plan**: AI responds with detailed robot arm movement instructions
 5. **Results Display**: Shows coordinates, confidence score, and timestamp
 
@@ -37,12 +38,13 @@ This project represents my passion for:
 - **Frontend**: React 18 + TypeScript
 - **Build Tool**: Webpack 5
 - **Styling**: CSS3 with modern features (Grid, Flexbox, Animations)
-- **AI Service**: Mock implementation (easily replaceable with real AI APIs)
+- **AI Service**: **OpenAI GPT-4o API** + Mock implementation fallback
 - **Design**: Custom glassmorphism UI with personal branding
 
-## 📦 Installation & Setup
+## 🔑 Setting Up Real AI (OpenAI)
 
 ### Prerequisites
+- OpenAI API key from [https://platform.openai.com/api-keys](https://platform.openai.com/api-keys)
 - Node.js (v14 or higher)
 - npm or yarn
 
@@ -55,15 +57,20 @@ cd MultiModal_Web_Assignment
 # Install dependencies
 npm install
 
+# Create environment file
+cp config.env.example .env
+
+# Add your OpenAI API key to .env
+REACT_APP_OPENAI_API_KEY=your_actual_api_key_here
+
 # Start development server
 npm start
 ```
 
-The application will open automatically in your browser at `http://localhost:3000`
-
-### Build for Production
-```bash
-npm run build
+### Environment Variables
+Create a `.env` file in the root directory:
+```env
+REACT_APP_OPENAI_API_KEY=sk-your_openai_api_key_here
 ```
 
 ## 🎯 Usage Examples
@@ -92,7 +99,9 @@ src/
 │   ├── SubmitButton.tsx# Submit button with loading states
 │   └── ResultsArea.tsx # AI response display
 ├── services/           # Business logic
-│   └── mockAI.ts      # Mock AI service
+│   ├── mockAI.ts      # Mock AI service (fallback)
+│   ├── openaiService.ts# Real OpenAI API integration
+│   └── aiServiceSelector.ts # Service switching logic
 ├── App.tsx            # Main application component
 ├── index.tsx          # Application entry point
 └── *.css              # Component-specific styles
@@ -106,10 +115,30 @@ src/
 - **Responsive Grid**: Adapts to different screen sizes
 - **Accessibility**: Proper focus states and semantic HTML
 - **Personal Branding**: Custom avatar, signatures, and branding elements
+- **Service Selector**: Beautiful dropdown to switch between AI services
+
+## 🤖 AI Service Options
+
+### 1. **OpenAI GPT-4o (Real AI)**
+- **Cost**: Pay-per-use (typically $0.01-0.10 per request)
+- **Quality**: State-of-the-art multimodal AI
+- **Features**: Real image analysis, intelligent responses
+- **Setup**: Requires API key
+
+### 2. **Mock AI Service (Free)**
+- **Cost**: Free
+- **Quality**: Pre-written templates, realistic simulation
+- **Features**: Instant responses, no API calls
+- **Setup**: Works out of the box
+
+### 3. **Service Switching**
+- Toggle between services using the dropdown in the header
+- Automatic fallback to mock if OpenAI fails
+- Visual indicators show which service is active
 
 ## 🔮 Future Enhancements
 
-- **Real AI Integration**: Connect to OpenAI GPT-4o, LLaVA, or Gemini
+- **More AI Providers**: Google Gemini, Anthropic Claude, LLaVA
 - **Image Analysis**: Extract object detection and spatial information
 - **3D Visualization**: Show robot arm movements in 3D space
 - **Voice Input**: Speech-to-text for hands-free operation
@@ -123,8 +152,20 @@ This project demonstrates my skills in:
 - **Frontend Development**: React, TypeScript, modern CSS
 - **UI/UX Design**: Responsive design, animations, accessibility
 - **System Architecture**: Component design, state management
-- **AI Integration**: API design, mock services, data processing
+- **AI Integration**: Real API integration, error handling, fallbacks
 - **Project Management**: Clean code, documentation, deployment
+
+## 💰 Cost Considerations
+
+### OpenAI API Costs (Real AI)
+- **GPT-4o**: ~$0.01-0.10 per request
+- **Typical Usage**: 100 requests = $1-10
+- **Free Tier**: $5 credit for new users
+
+### Mock Service (Free)
+- **Cost**: $0
+- **Unlimited**: Use as much as you want
+- **Perfect**: For demos, portfolios, and testing
 
 ## 🤝 Contact & Collaboration
 
@@ -149,4 +190,4 @@ This project is licensed under the ISC License.
 
 **Built with ❤️ by Kamal**
 
-*This is a demonstration project showcasing my development skills. The AI responses are generated by a mock service and do not represent actual AI processing capabilities.*
+*This project showcases both mock AI simulation and real OpenAI API integration. Choose your preferred service using the dropdown in the header!*

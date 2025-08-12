@@ -108,6 +108,59 @@
   letter-spacing: 1px;
 }
 
+.service-selector {
+  margin-top: 20px;
+  padding: 15px 25px;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  border-radius: 15px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.service-selector label {
+  color: white;
+  font-weight: 500;
+  font-size: 0.95rem;
+}
+
+.service-dropdown {
+  padding: 8px 15px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.9);
+  color: #333;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.service-dropdown:hover {
+  border-color: rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 1);
+}
+
+.service-dropdown:focus {
+  outline: none;
+  border-color: #feca57;
+  box-shadow: 0 0 0 3px rgba(254, 202, 87, 0.3);
+}
+
+.service-info {
+  color: #4CAF50;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 5px 12px;
+  background: rgba(76, 175, 80, 0.2);
+  border-radius: 12px;
+  border: 1px solid rgba(76, 175, 80, 0.3);
+}
+
 .App-main {
   max-width: 1200px;
   margin: 0 auto;
@@ -178,6 +231,11 @@
   .results-area {
     padding: 20px;
   }
+  
+  .service-selector {
+    flex-direction: column;
+    gap: 10px;
+  }
 }
 
 @media (max-width: 480px) {
@@ -201,5 +259,9 @@
     width: 60px;
     height: 60px;
     font-size: 2rem;
+  }
+  
+  .service-selector {
+    padding: 12px 20px;
   }
 }
