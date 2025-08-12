@@ -1,9 +1,10 @@
 import { AIResponse } from '../App';
 
 export class HuggingFaceService {
-  // Use a more reliable and faster model
-  private static API_URL = 'https://api-inference.huggingface.co/models/llava-hf/llava-1.5-7b-hf';
+  // Use the more reliable Router API
+  private static API_URL = 'https://router.huggingface.co/v1/chat/completions';
   private static API_KEY = process.env.REACT_APP_HUGGINGFACE_API_KEY || '';
+  private static MODEL = 'moonshotai/Kimi-K2-Instruct'; // Better multimodal model
 
   static async processRequest(image: File, userRequest: string): Promise<AIResponse> {
     try {
@@ -26,10 +27,11 @@ export class HuggingFaceService {
       - Safety considerations
       - Precise positioning instructions`;
 
-      console.log('Sending request to Hugging Face API...');
+      console.log('Sending request to Hugging Face Router API...');
       console.log('API Key present:', !!this.API_KEY);
+      console.log('Using model:', this.MODEL);
 
-      // Make API call to Hugging Face
+      // Make API call to Hugging Face Router API
       const response = await fetch(this.API_URL, {
         method: 'POST',
         headers: {
@@ -37,25 +39,38 @@ export class HuggingFaceService {
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-          inputs: prompt,
-          parameters: {
-            max_new_tokens: 300,
-            temperature: 0.7,
-            do_sample: true,
-            top_p: 0.9
-          }
+          model: this.MODEL,
+          messages: [
+            {
+              role: "user",
+              content: [
+                {
+                  type: "text",
+                  text: prompt
+                },
+                {
+                  type: "image_url",
+                  image_url: {
+                    url: `data:${image.type};base64,${base64Image}`
+                  }
+                }
+              ]
+            }
+          ],
+          max_tokens: 500,
+          temperature: 0.7
         })
       });
 
       console.log('Response status:', response.status);
       console.log('Response headers:', response.headers);
 
-      if (response.status === 503) {
-        throw new Error('Model is currently loading. Please wait a moment and try again.');
+      if (response.status === 401) {
+        throw new Error('Authentication failed. Please check your Hugging Face API key.');
       }
 
       if (response.status === 429) {
-        throw new Error('Rate limit exceeded. Please wait a moment or add an API key for higher limits.');
+        throw new Error('Rate limit exceeded. Please wait a moment or upgrade your plan.');
       }
 
       if (!response.ok) {
@@ -64,12 +79,12 @@ export class HuggingFaceService {
       }
 
       const data = await response.json();
-      console.log('Hugging Face API response:', data);
+      console.log('Hugging Face Router API response:', data);
       
-      const aiContent = Array.isArray(data) ? data[0]?.generated_text || '' : data.generated_text || '';
+      const aiContent = data.choices?.[0]?.message?.content || '';
 
       if (!aiContent) {
-        throw new Error('No content received from Hugging Face API. The model might still be loading.');
+        throw new Error('No content received from Hugging Face API.');
       }
 
       // Parse the AI response
@@ -79,14 +94,14 @@ export class HuggingFaceService {
       return result;
 
     } catch (error) {
-      console.error('Hugging Face API Error:', error);
+      console.error('Hugging Face Router API Error:', error);
       
       // Provide helpful error messages
       if (error instanceof Error) {
-        if (error.message.includes('loading')) {
-          throw new Error('Model is loading. Please wait 1-2 minutes and try again.');
+        if (error.message.includes('Authentication failed')) {
+          throw new Error('Please add your Hugging Face API key to the .env file');
         } else if (error.message.includes('Rate limit')) {
-          throw new Error('Rate limit exceeded. Add an API key or wait a moment.');
+          throw new Error('Rate limit exceeded. Please wait a moment.');
         } else {
           throw new Error(`Hugging Face AI failed: ${error.message}`);
         }
@@ -150,7 +165,7 @@ export class HuggingFaceService {
 
   static async testConnection(): Promise<boolean> {
     try {
-      console.log('Testing Hugging Face API connection...');
+      console.log('Testing Hugging Face Router API connection...');
       
       const response = await fetch(this.API_URL, {
         method: 'POST',
@@ -159,23 +174,26 @@ export class HuggingFaceService {
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-          inputs: 'Hello, can you respond to this test?',
-          parameters: {
-            max_new_tokens: 50,
-            temperature: 0.7
-          }
+          model: this.MODEL,
+          messages: [
+            {
+              role: "user",
+              content: "Hello, can you respond to this test?"
+            }
+          ],
+          max_tokens: 50
         })
       });
 
       if (response.ok) {
-        console.log('Hugging Face API connection successful');
+        console.log('Hugging Face Router API connection successful');
         return true;
       } else {
-        console.log('Hugging Face API connection failed:', response.status, response.statusText);
+        console.log('Hugging Face Router API connection failed:', response.status, response.statusText);
         return false;
       }
     } catch (error) {
-      console.error('Hugging Face API connection test failed:', error);
+      console.error('Hugging Face Router API connection test failed:', error);
       return false;
     }
   }
