@@ -1,13 +1,13 @@
 import { AIResponse } from '../App';
 import { MockAI } from './mockAI';
 import { OpenAIService } from './openaiService';
-import { HuggingFaceService } from './huggingFaceService';
-import { isOpenAIAvailable, isHuggingFaceAvailable } from '../config/environment';
+// import { HuggingFaceService } from './huggingFaceService';
+import { isOpenAIAvailable } from '../config/environment';
 
-export type AIServiceType = 'mock' | 'huggingface' | 'openai';
+export type AIServiceType = 'mock' | 'openai'; // Removed 'huggingface'
 
 export class AIServiceSelector {
-  private static currentService: AIServiceType = 'huggingface'; // Default to free option
+  private static currentService: AIServiceType = 'mock'; // Default back to mock
 
   static setService(service: AIServiceType) {
     this.currentService = service;
@@ -24,13 +24,17 @@ export class AIServiceSelector {
         try {
           return await OpenAIService.processRequest(image, userRequest);
         } catch (error) {
-          console.warn('OpenAI failed, falling back to Hugging Face:', error);
-          return await HuggingFaceService.processRequest(image, userRequest);
+          console.warn('OpenAI failed, falling back to Mock AI:', error);
+          return await MockAI.processRequest(image, userRequest);
         }
       
-      case 'huggingface':
-        // Don't fall back to mock - let the error show so user knows Hugging Face failed
-        return await HuggingFaceService.processRequest(image, userRequest);
+      // case 'huggingface':
+      //   try {
+      //     return await HuggingFaceService.processRequest(image, userRequest);
+      //   } catch (error) {
+      //     console.warn('Hugging Face failed, falling back to mock:', error);
+      //     return await MockAI.processRequest(image, userRequest);
+      //   }
       
       case 'mock':
       default:
@@ -42,16 +46,18 @@ export class AIServiceSelector {
     return isOpenAIAvailable();
   }
 
-  static isHuggingFaceAvailable(): boolean {
-    return isHuggingFaceAvailable();
-  }
+  // static isHuggingFaceAvailable(): boolean {
+  //   return isHuggingFaceAvailable();
+  // }
 
   static getAvailableServices(): AIServiceType[] {
-    const services: AIServiceType[] = ['mock', 'huggingface']; // Mock and Hugging Face always available
+    const services: AIServiceType[] = ['mock']; // Only mock is always available
     
     if (this.isOpenAIAvailable()) {
       services.push('openai');
     }
+    
+    // services.push('huggingface'); // Commented out Hugging Face
     
     return services;
   }

@@ -19,7 +19,7 @@ function App() {
   const [userRequest, setUserRequest] = useState('');
   const [aiResponse, setAiResponse] = useState<AIResponse | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [currentService, setCurrentService] = useState<AIServiceType>('huggingface');
+  const [currentService, setCurrentService] = useState<AIServiceType>('mock');
 
   const handleImageUpload = (file: File) => {
     setSelectedImage(file);
@@ -44,15 +44,15 @@ function App() {
     setIsLoading(true);
     
     try {
-      // Use the selected AI service (mock, huggingface, or openai)
+      // Use the selected AI service (mock or openai)
       const response = await AIServiceSelector.processRequest(selectedImage, userRequest);
       setAiResponse(response);
     } catch (error) {
       console.error('Error processing request:', error);
       const errorMessage = error instanceof Error ? error.message : 'Unknown error';
       
-      if (currentService === 'huggingface') {
-        alert(`Hugging Face AI failed: ${errorMessage}\n\nThis might be due to:\n- API rate limits (free tier)\n- Model loading time\n- Network issues\n\nTry switching to Mock AI for instant responses.`);
+      if (currentService === 'openai') {
+        alert(`OpenAI AI failed: ${errorMessage}\n\nThis might be due to:\n- Missing API key\n- Rate limits\n- Network issues\n\nTry switching to Mock AI for instant responses.`);
       } else {
         alert(`Error processing request: ${errorMessage}`);
       }
@@ -66,9 +66,8 @@ function App() {
 
   const getServiceDisplayName = (service: AIServiceType): string => {
     switch (service) {
-      case 'mock': return '🤖 Mock AI (Free)';
-      case 'huggingface': return '🚀 Hugging Face LLaVA (Free)';
-      case 'openai': return '💎 OpenAI GPT-4o (Paid)';
+      case 'mock': return 'Mock AI (Free)';
+      case 'openai': return 'OpenAI GPT-4o (Paid)';
       default: return service;
     }
   };
@@ -76,7 +75,6 @@ function App() {
   const getServiceInfo = (service: AIServiceType): string => {
     switch (service) {
       case 'mock': return 'Instant mock responses';
-      case 'huggingface': return 'Free real AI analysis';
       case 'openai': return 'Premium AI service';
       default: return '';
     }
