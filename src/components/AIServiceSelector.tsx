@@ -1,5 +1,5 @@
 import React from 'react';
-import { AIServiceSelector as AISelector, AIServiceType } from '../services/aiServiceSelector';
+import { AIServiceManager as AISelector, AIServiceType } from '../services/aiServiceSelector';
 import './AIServiceSelector.css';
 
 interface AIServiceSelectorProps {

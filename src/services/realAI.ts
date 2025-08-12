@@ -1,7 +1,7 @@
 import { AIResponse } from '../App';
 
 export class RealAI {
-  private static API_KEY = process.env.REACT_APP_OPENAI_API_KEY;
+  private static API_KEY = typeof process !== 'undefined' && process.env ? process.env.REACT_APP_OPENAI_API_KEY : undefined;
   private static API_URL = 'https://api.openai.com/v1/chat/completions';
 
   static async processRequest(image: File, userRequest: string): Promise<AIResponse> {

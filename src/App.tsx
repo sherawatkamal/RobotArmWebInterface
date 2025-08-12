@@ -5,7 +5,7 @@ import TextInput from './components/TextInput';
 import SubmitButton from './components/SubmitButton';
 import ResultsArea from './components/ResultsArea';
 import AIServiceSelector from './components/AIServiceSelector';
-import { AIServiceSelector as AISelector, AIServiceType } from './services/aiServiceSelector';
+import { AIServiceManager as AISelector, AIServiceType } from './services/aiServiceSelector';
 
 export interface AIResponse {
   actionPlan: string;

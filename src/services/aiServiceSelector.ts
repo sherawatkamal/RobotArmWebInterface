@@ -8,7 +8,7 @@ export interface AIService {
   processRequest(image: File, userRequest: string): Promise<AIResponse>;
 }
 
-export class AIServiceSelector {
+export class AIServiceManager {
   private static currentService: AIServiceType = 'mock';
 
   static setService(serviceType: AIServiceType) {
@@ -41,7 +41,7 @@ export class AIServiceSelector {
   }
 
   static isRealAIAvailable(): boolean {
-    return !!process.env.REACT_APP_OPENAI_API_KEY;
+    return !!(typeof process !== 'undefined' && process.env && process.env.REACT_APP_OPENAI_API_KEY);
   }
 
   static getServiceInfo() {
