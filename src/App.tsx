@@ -4,7 +4,8 @@ import ImageUpload from './components/ImageUpload';
 import TextInput from './components/TextInput';
 import SubmitButton from './components/SubmitButton';
 import ResultsArea from './components/ResultsArea';
-import { MockAI } from './services/mockAI';
+import AIServiceSelector from './components/AIServiceSelector';
+import { AIServiceSelector as AISelector, AIServiceType } from './services/aiServiceSelector';
 
 export interface AIResponse {
   actionPlan: string;
@@ -19,6 +20,7 @@ function App() {
   const [userRequest, setUserRequest] = useState('');
   const [aiResponse, setAiResponse] = useState<AIResponse | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [currentAIService, setCurrentAIService] = useState<AIServiceType>('mock');
 
   const handleImageUpload = (file: File) => {
     setSelectedImage(file);
@@ -38,17 +40,21 @@ function App() {
     setIsLoading(true);
     
     try {
-      // Simulate API call delay
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      
-      const response = await MockAI.processRequest(selectedImage, userRequest);
+      // Use the selected AI service
+      const response = await AISelector.processRequest(selectedImage, userRequest);
       setAiResponse(response);
     } catch (error) {
       console.error('Error processing request:', error);
-      alert('Error processing request. Please try again.');
+      alert(`Error processing request: ${error instanceof Error ? error.message : 'Unknown error'}`);
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const handleServiceChange = (service: AIServiceType) => {
+    setCurrentAIService(service);
+    // Clear previous response when switching services
+    setAiResponse(null);
   };
 
   const isSubmitDisabled = !selectedImage || !userRequest.trim() || isLoading;
@@ -73,6 +79,11 @@ function App() {
       
       <main className="App-main">
         <div className="input-section">
+          <AIServiceSelector 
+            currentService={currentAIService}
+            onServiceChange={handleServiceChange}
+          />
+          
           <ImageUpload 
             onImageUpload={handleImageUpload}
             imagePreview={imagePreview}
@@ -94,6 +105,7 @@ function App() {
         <ResultsArea 
           aiResponse={aiResponse}
           isLoading={isLoading}
+          aiService={currentAIService}
         />
       </main>
       
