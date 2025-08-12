@@ -22,7 +22,6 @@ const SubmitButton: React.FC<SubmitButtonProps> = ({ onClick, disabled, loading 
           </>
         ) : (
           <>
-            <span className="button-icon">🚀</span>
             <span>Send to AI</span>
           </>
         )}
