@@ -111,9 +111,9 @@ function App() {
               </option>
             ))}
           </select>
-          <span className={`service-info ${currentService === 'openai' ? 'paid' : 'free'}`}>
+          {/* <span className={`service-info ${currentService === 'openai' ? 'paid' : 'free'}`}>
             {getServiceInfo(currentService)}
-          </span>
+          </span> */}
         </div>
       </header>
       
