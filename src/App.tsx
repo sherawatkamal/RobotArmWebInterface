@@ -19,7 +19,7 @@ function App() {
   const [userRequest, setUserRequest] = useState('');
   const [aiResponse, setAiResponse] = useState<AIResponse | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [currentService, setCurrentService] = useState<AIServiceType>('mock');
+  const [currentService, setCurrentService] = useState<AIServiceType>('huggingface');
 
   const handleImageUpload = (file: File) => {
     setSelectedImage(file);
@@ -44,7 +44,7 @@ function App() {
     setIsLoading(true);
     
     try {
-      // Use the selected AI service (mock or real)
+      // Use the selected AI service (mock, huggingface, or openai)
       const response = await AIServiceSelector.processRequest(selectedImage, userRequest);
       setAiResponse(response);
     } catch (error) {
@@ -57,6 +57,24 @@ function App() {
 
   const isSubmitDisabled = !selectedImage || !userRequest.trim() || isLoading;
   const availableServices = AIServiceSelector.getAvailableServices();
+
+  const getServiceDisplayName = (service: AIServiceType): string => {
+    switch (service) {
+      case 'mock': return '🤖 Mock AI (Free)';
+      case 'huggingface': return '🚀 Hugging Face LLaVA (Free)';
+      case 'openai': return '💎 OpenAI GPT-4o (Paid)';
+      default: return service;
+    }
+  };
+
+  const getServiceInfo = (service: AIServiceType): string => {
+    switch (service) {
+      case 'mock': return 'Instant mock responses';
+      case 'huggingface': return 'Free real AI analysis';
+      case 'openai': return 'Premium AI service';
+      default: return '';
+    }
+  };
 
   return (
     <div className="App">
@@ -85,13 +103,13 @@ function App() {
           >
             {availableServices.map(service => (
               <option key={service} value={service}>
-                {service === 'mock' ? '🤖 Mock AI' : '🚀 OpenAI GPT-4o'}
+                {getServiceDisplayName(service)}
               </option>
             ))}
           </select>
-          {currentService === 'openai' && (
-            <span className="service-info">Using real OpenAI API</span>
-          )}
+          <span className={`service-info ${currentService === 'openai' ? 'paid' : 'free'}`}>
+            {getServiceInfo(currentService)}
+          </span>
         </div>
       </header>
       

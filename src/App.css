@@ -156,9 +156,20 @@
   font-size: 0.85rem;
   font-weight: 600;
   padding: 5px 12px;
-  background: rgba(76, 175, 80, 0.2);
   border-radius: 12px;
   border: 1px solid rgba(76, 175, 80, 0.3);
+}
+
+.service-info.free {
+  color: #4CAF50;
+  background: rgba(76, 175, 80, 0.2);
+  border-color: rgba(76, 175, 80, 0.3);
+}
+
+.service-info.paid {
+  color: #FF9800;
+  background: rgba(255, 152, 0, 0.2);
+  border-color: rgba(255, 152, 0, 0.3);
 }
 
 .App-main {
