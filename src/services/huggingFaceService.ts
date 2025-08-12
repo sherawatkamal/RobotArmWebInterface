@@ -25,6 +25,8 @@ export class HuggingFaceService {
       - Safety considerations
       - Precise positioning instructions`;
 
+      console.log('Sending request to Hugging Face API...');
+
       // Make API call to Hugging Face
       const response = await fetch(this.API_URL, {
         method: 'POST',
@@ -47,14 +49,24 @@ export class HuggingFaceService {
       }
 
       const data = await response.json();
+      console.log('Hugging Face API response:', data);
+      
       const aiContent = Array.isArray(data) ? data[0]?.generated_text || '' : data.generated_text || '';
 
+      if (!aiContent) {
+        throw new Error('No content received from Hugging Face API');
+      }
+
       // Parse the AI response
-      return this.parseAIResponse(aiContent, userRequest);
+      const result = this.parseAIResponse(aiContent, userRequest);
+      console.log('Parsed Hugging Face result:', result);
+      
+      return result;
 
     } catch (error) {
       console.error('Hugging Face API Error:', error);
-      throw new Error(`Failed to process request: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      // Don't fall back to mock - throw the error so user knows it failed
+      throw new Error(`Hugging Face AI failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
     }
   }
 
@@ -108,6 +120,38 @@ export class HuggingFaceService {
     }
 
     return coordinates.length > 0 ? coordinates : ['(10, 5)', '(15, 8)'];
+  }
+
+  static async testConnection(): Promise<boolean> {
+    try {
+      console.log('Testing Hugging Face API connection...');
+      
+      const response = await fetch(this.API_URL, {
+        method: 'POST',
+        headers: {
+          'Authorization': this.API_KEY ? `Bearer ${this.API_KEY}` : '',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          inputs: 'Hello, can you respond to this test?',
+          parameters: {
+            max_new_tokens: 50,
+            temperature: 0.7
+          }
+        })
+      });
+
+      if (response.ok) {
+        console.log('Hugging Face API connection successful');
+        return true;
+      } else {
+        console.log('Hugging Face API connection failed:', response.status, response.statusText);
+        return false;
+      }
+    } catch (error) {
+      console.error('Hugging Face API connection test failed:', error);
+      return false;
+    }
   }
 
   static isAvailable(): boolean {

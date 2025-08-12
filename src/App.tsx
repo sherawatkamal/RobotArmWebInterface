@@ -49,7 +49,13 @@ function App() {
       setAiResponse(response);
     } catch (error) {
       console.error('Error processing request:', error);
-      alert(`Error processing request: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      
+      if (currentService === 'huggingface') {
+        alert(`Hugging Face AI failed: ${errorMessage}\n\nThis might be due to:\n- API rate limits (free tier)\n- Model loading time\n- Network issues\n\nTry switching to Mock AI for instant responses.`);
+      } else {
+        alert(`Error processing request: ${errorMessage}`);
+      }
     } finally {
       setIsLoading(false);
     }

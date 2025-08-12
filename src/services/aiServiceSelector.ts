@@ -29,12 +29,8 @@ export class AIServiceSelector {
         }
       
       case 'huggingface':
-        try {
-          return await HuggingFaceService.processRequest(image, userRequest);
-        } catch (error) {
-          console.warn('Hugging Face failed, falling back to mock:', error);
-          return await MockAI.processRequest(image, userRequest);
-        }
+        // Don't fall back to mock - let the error show so user knows Hugging Face failed
+        return await HuggingFaceService.processRequest(image, userRequest);
       
       case 'mock':
       default:
