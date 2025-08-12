@@ -1,8 +1,9 @@
 import { AIResponse } from '../App';
+import { config, getOpenAIKey } from '../config/environment';
 
 export class OpenAIService {
-  private static API_KEY = process.env.REACT_APP_OPENAI_API_KEY || '';
-  private static API_URL = 'https://api.openai.com/v1/chat/completions';
+  private static API_KEY = getOpenAIKey();
+  private static API_URL = config.openai.apiUrl;
 
   static async processRequest(image: File, userRequest: string): Promise<AIResponse> {
     if (!this.API_KEY) {
@@ -15,7 +16,7 @@ export class OpenAIService {
       
       // Prepare the request payload
       const payload = {
-        model: "gpt-4o",
+        model: config.openai.model,
         messages: [
           {
             role: "system",

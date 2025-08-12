@@ -1,6 +1,7 @@
 import { AIResponse } from '../App';
 import { MockAI } from './mockAI';
 import { OpenAIService } from './openaiService';
+import { isOpenAIAvailable } from '../config/environment';
 
 export type AIServiceType = 'mock' | 'openai';
 
@@ -33,7 +34,7 @@ export class AIServiceSelector {
   }
 
   static isOpenAIAvailable(): boolean {
-    return !!process.env.REACT_APP_OPENAI_API_KEY;
+    return isOpenAIAvailable();
   }
 
   static getAvailableServices(): AIServiceType[] {
