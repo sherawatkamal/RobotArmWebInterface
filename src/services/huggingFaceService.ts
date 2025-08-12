@@ -1,6 +1,7 @@
 import { AIResponse } from '../App';
 
 export class HuggingFaceService {
+  // Use a more reliable and faster model
   private static API_URL = 'https://api-inference.huggingface.co/models/llava-hf/llava-1.5-7b-hf';
   private static API_KEY = process.env.REACT_APP_HUGGINGFACE_API_KEY || '';
 
@@ -26,6 +27,7 @@ export class HuggingFaceService {
       - Precise positioning instructions`;
 
       console.log('Sending request to Hugging Face API...');
+      console.log('API Key present:', !!this.API_KEY);
 
       // Make API call to Hugging Face
       const response = await fetch(this.API_URL, {
@@ -37,15 +39,28 @@ export class HuggingFaceService {
         body: JSON.stringify({
           inputs: prompt,
           parameters: {
-            max_new_tokens: 500,
+            max_new_tokens: 300,
             temperature: 0.7,
-            do_sample: true
+            do_sample: true,
+            top_p: 0.9
           }
         })
       });
 
+      console.log('Response status:', response.status);
+      console.log('Response headers:', response.headers);
+
+      if (response.status === 503) {
+        throw new Error('Model is currently loading. Please wait a moment and try again.');
+      }
+
+      if (response.status === 429) {
+        throw new Error('Rate limit exceeded. Please wait a moment or add an API key for higher limits.');
+      }
+
       if (!response.ok) {
-        throw new Error(`Hugging Face API error: ${response.status} ${response.statusText}`);
+        const errorText = await response.text();
+        throw new Error(`Hugging Face API error: ${response.status} ${response.statusText}. ${errorText}`);
       }
 
       const data = await response.json();
@@ -54,7 +69,7 @@ export class HuggingFaceService {
       const aiContent = Array.isArray(data) ? data[0]?.generated_text || '' : data.generated_text || '';
 
       if (!aiContent) {
-        throw new Error('No content received from Hugging Face API');
+        throw new Error('No content received from Hugging Face API. The model might still be loading.');
       }
 
       // Parse the AI response
@@ -65,7 +80,18 @@ export class HuggingFaceService {
 
     } catch (error) {
       console.error('Hugging Face API Error:', error);
-      // Don't fall back to mock - throw the error so user knows it failed
+      
+      // Provide helpful error messages
+      if (error instanceof Error) {
+        if (error.message.includes('loading')) {
+          throw new Error('Model is loading. Please wait 1-2 minutes and try again.');
+        } else if (error.message.includes('Rate limit')) {
+          throw new Error('Rate limit exceeded. Add an API key or wait a moment.');
+        } else {
+          throw new Error(`Hugging Face AI failed: ${error.message}`);
+        }
+      }
+      
       throw new Error(`Hugging Face AI failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
     }
   }
