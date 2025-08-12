@@ -2,7 +2,7 @@
   "name": "multimodal_web_assignment",
   "version": "1.0.0",
   "description": "Multimodal AI Web Interface for Robot Arm Control",
-  "homepage": "https://sherawatkamal.github.io/Robot_Arm_AI_Web_Interface/",
+
   "main": "index.js",
   "scripts": {
     "start": "webpack serve --mode development --open",
