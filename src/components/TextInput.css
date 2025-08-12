@@ -1,0 +1,89 @@
+.text-input h3 {
+  margin: 0 0 20px 0;
+  color: #333;
+  font-size: 1.3rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.input-container {
+  position: relative;
+}
+
+.request-textarea {
+  width: 100%;
+  min-height: 120px;
+  padding: 15px;
+  border: 2px solid #e1e5e9;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-family: inherit;
+  line-height: 1.5;
+  resize: vertical;
+  transition: all 0.3s ease;
+  background: white;
+  box-sizing: border-box;
+}
+
+.request-textarea:focus {
+  outline: none;
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+  background: #fafbff;
+}
+
+.request-textarea::placeholder {
+  color: #999;
+  font-style: italic;
+}
+
+.input-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 12px;
+  font-size: 0.85rem;
+}
+
+.char-count {
+  color: #666;
+  font-weight: 500;
+  background: #f0f0f0;
+  padding: 4px 8px;
+  border-radius: 12px;
+  min-width: 50px;
+  text-align: center;
+}
+
+.input-hint {
+  color: #888;
+  font-style: italic;
+  max-width: 60%;
+  text-align: right;
+}
+
+/* Character count color changes */
+.request-textarea:focus + .input-footer .char-count {
+  background: #e8f0ff;
+  color: #667eea;
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .input-footer {
+    flex-direction: column;
+    gap: 8px;
+    align-items: flex-start;
+  }
+  
+  .input-hint {
+    max-width: 100%;
+    text-align: left;
+  }
+  
+  .request-textarea {
+    padding: 12px;
+    font-size: 0.95rem;
+  }
+}
